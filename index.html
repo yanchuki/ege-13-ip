@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Задание 13: IP-адреса</title>
+<meta name="claude:search" content="Тренажёр к заданию 13 ЕГЭ по информатике про IP-адреса и маски сети. Ученик получает случайную задачу (адрес сети, маска по адресу сети, два узла в одной сети, подсчёт адресов), вводит ответ и сразу видит проверку и разбор: побитовую таблицу и решение на Python. Голубые и коричневые клетки битов, как на карте; внизу шпаргалка.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&family=Overpass+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fbfbf2,#0d1c24);--sea:light-dark(#bfe3ee,#143a48);--card:light-dark(#ffffff,#122833);
+--ink:light-dark(#13242e,#e3eef1);--mut:light-dark(#4d606b,#9db4be);--brown:light-dark(#a8551b,#e39a62);
+--netc:light-dark(#f2dcc6,#4b2f1a);--mag:light-dark(#d6127e,#ff5cae);--ok:light-dark(#0b6e8a,#5cc8e6);
+--line:light-dark(#dcdac8,#24414e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Overpass,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(22px,3.5vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--sea)}
+header .wrap{display:flex;flex-wrap:wrap;gap:12px 32px;align-items:end;justify-content:space-between}
+h1{font-weight:800;font-size:clamp(32px,5vw,52px);line-height:1.05;margin:0}
+header p{margin:6px 0 0;color:var(--mut)}
+#stats{display:flex;gap:24px}
+#stats div{display:grid}
+#stats b{font-size:32px;line-height:1;font-weight:800}
+#stats span{font-size:14px;color:var(--mut)}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+nav button{font:inherit;font-size:15px;min-height:44px;padding:8px 16px;border-radius:22px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+nav button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--mag);outline-offset:2px}
+main .wrap{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
+#card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,3vw,32px)}
+#tlabel{font-size:14px;color:var(--brown);font-weight:600;margin:0 0 6px}
+#q{font-size:18px;max-width:70ch}
+#q p{margin:0 0 8px}
+#q b{font-family:"Overpass Mono",monospace;font-weight:700;white-space:nowrap}
+.note{font-size:14px;color:var(--mut)}
+.scroll{overflow-x:auto}
+#grid{margin:18px 0 6px;display:grid;gap:10px}
+.brow{min-width:520px}
+.bl{display:flex;gap:12px;align-items:baseline;font-size:14px;color:var(--mut)}
+.bl code{font:700 15px "Overpass Mono",monospace;color:var(--ink)}
+.bb{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:3px}
+.byte{display:grid;grid-template-columns:repeat(8,minmax(0,1fr))}
+.byte i{font:400 15px/30px "Overpass Mono",monospace;font-style:normal;text-align:center;background:var(--bg);border:1px solid var(--line);margin-left:-1px}
+.byte i.n{background:var(--netc)}
+.byte i.h{background:var(--sea)}
+.byte i.mk{box-shadow:inset 0 -4px 0 var(--mag)}
+.byte i.cut{border-left:3px solid var(--mag)}
+.byte i.one{font-weight:700}
+#cap{font-size:14px;color:var(--mut);margin:4px 0 0}
+form{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;align-items:center}
+#ans{font:700 20px "Overpass Mono",monospace;width:11em;min-height:48px;padding:6px 12px;border:2px solid var(--ink);border-radius:10px;background:var(--bg);color:var(--ink)}
+.btn{font:600 16px Overpass,system-ui,sans-serif;min-height:48px;padding:8px 18px;border-radius:10px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+.btn.alt{background:transparent;color:var(--ink)}
+#verdict{min-height:28px;margin:12px 0 0;font-weight:600}
+#verdict.ok{color:var(--ok)}#verdict.bad{color:var(--mag)}
+#sol{border-top:1px solid var(--line);margin-top:20px;padding-top:16px}
+#sol[hidden]{display:none}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{font:600 15px Overpass,system-ui,sans-serif;min-height:44px;padding:6px 14px;border:0;border-bottom:3px solid transparent;background:none;color:var(--mut);cursor:pointer}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--brown)}
+ol.steps{padding-left:1.4em;max-width:75ch}
+ol.steps li{margin:8px 0}
+ol.steps code,.chips code{font-family:"Overpass Mono",monospace;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chips span{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:2px 8px;font-size:14px}
+pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:14px;font:14px/1.5 "Overpass Mono",monospace;margin:10px 0 0}
+#copy{margin-top:12px}
+#theory{background:var(--sea)}
+#theory h2{font-size:28px;line-height:1.1;margin:0 0 16px;font-weight:800}
+.th{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px 40px}
+.th ul{margin:0;padding-left:1.2em}
+.th li{margin:6px 0}
+.mb{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));border:1.5px solid var(--ink);border-radius:8px;overflow:hidden;background:var(--card)}
+.mb div{text-align:center;padding:6px 0;border-left:1px solid var(--line);font:15px "Overpass Mono",monospace}
+.mb div:first-child{border-left:0}
+.mb small{display:block;font:12px Overpass,sans-serif;color:var(--mut)}
+.mb b{font-weight:700}
+.mbcap{font-size:14px;color:var(--mut);margin:8px 0 0}
+@media(prefers-reduced-motion:no-preference){.btn,nav button{transition:background .15s}}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="wrap">
+  <div>
+   <h1>Задание 13: IP-адреса</h1>
+   <p>Тренажёр ЕГЭ по информатике: решайте, проверяйте, смотрите разбор</p>
+  </div>
+  <div id="stats">
+   <div><b id="sOk">0</b><span>верно</span></div>
+   <div><b id="sAll">0</b><span>решено</span></div>
+   <div><b id="sStr">0</b><span>серия</span></div>
+  </div>
+ </div>
+ <div class="wrap"><nav id="modes" aria-label="Тип задач"></nav></div>
+</header>
+
+<main class="band">
+ <div class="wrap">
+  <section id="card" aria-live="polite">
+   <p id="tlabel"></p>
+   <div id="q"></div>
+   <div class="scroll"><div id="grid"></div></div>
+   <p id="cap" hidden>Коричневые клетки — часть сети (под единицами маски), голубые — часть узла. Розовая черта — граница маски, розовое подчёркивание — зона, о которой идёт речь в разборе.</p>
+   <form id="f" autocomplete="off">
+    <label for="ans" class="note">Ответ</label>
+    <input id="ans" inputmode="numeric" placeholder="число">
+    <button class="btn" type="submit">Проверить</button>
+    <button class="btn alt" type="button" id="show">Разбор</button>
+    <button class="btn alt" type="button" id="next">Новая задача</button>
+   </form>
+   <p id="verdict"></p>
+   <div id="sol" hidden>
+    <div class="tabs" role="tablist">
+     <button role="tab" id="tHand" aria-selected="true">Вручную</button>
+     <button role="tab" id="tPy" aria-selected="false">На Python</button>
+    </div>
+    <div id="pHand"><ol class="steps" id="steps"></ol></div>
+    <div id="pPy" hidden>
+     <pre><code id="py"></code></pre>
+     <button class="btn alt" type="button" id="copy">Скопировать код</button>
+    </div>
+   </div>
+  </section>
+ </div>
+</main>
+
+<section id="theory" class="band">
+ <div class="wrap">
+  <h2>Шпаргалка</h2>
+  <div class="th">
+   <ul>
+    <li>IP-адрес — 32 бита: четыре байта по 8 бит, каждый записан десятичным числом от 0 до 255.</li>
+    <li>Маска — сначала идут только единицы, потом только нули. Число единиц — длина префикса: маска 255.255.240.0 = /20.</li>
+    <li><b>Адрес сети = IP-адрес AND маска.</b> Где байт маски 255, байт IP переписываем; где 0 — пишем 0; остальное считаем в двоичном виде.</li>
+   </ul>
+   <ul>
+    <li>Адресов в сети 2<sup>k</sup>, где k — число нулей в маске. Узлам достаётся на 2 меньше: адрес сети (все биты узла — нули) и широковещательный (все биты узла — единицы) узлам не выдают.</li>
+    <li>Два узла в одной сети ⇔ у них совпадают все биты под единицами маски.</li>
+    <li>В Python: <code>ip_network('a.b.c.d/маска', strict=False)</code> из модуля <code>ipaddress</code>; у сети есть <code>network_address</code>, <code>netmask</code>, <code>num_addresses</code>, а по ней можно пройти циклом.</li>
+   </ul>
+   <div>
+    <div class="mb" id="mb"></div>
+    <p class="mbcap">Все возможные значения байта маски: сверху — сколько в нём единиц.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<script>
+{
+/*GEN*/
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const M=p=>p?(0xFFFFFFFF<<(32-p))>>>0:0;
+const and=(a,b)=>(a&b)>>>0;
+const ipS=n=>[24,16,8,0].map(s=>(n>>>s)&255).join('.');
+const byte=(n,k)=>(n>>>(24-8*k))&255;
+const b8=n=>n.toString(2).padStart(8,'0');
+const ones=n=>{let c=0;n>>>=0;while(n){c+=n&1;n>>>=1}return c};
+const randIp=()=>((R(11,223)<<24)|(R(0,255)<<16)|(R(0,255)<<8)|R(0,255))>>>0;
+const ord=['первый','второй','третий','четвёртый'],ordG=['первого','второго','третьего','четвёртого'];
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+const C=(n,k)=>{let r=1;for(let i=1;i<=k;i++)r=r*(n-k+i)/i;return Math.round(r)};
+const row=(l,v,s=null,mk=null)=>({l,v,s,mk});
+const bc=(a,p)=>(and(a,M(p))|(~M(p)>>>0))>>>0;
+const PYH="from ipaddress import ip_network";
+
+function genNet(){
+ let p;do p=R(12,30);while(p%8==0);
+ const ip=randIp(),m=M(p),net=and(ip,m),k=p>>3;
+ const v=p>=20&&Math.random()<.4?1:0;
+ const given=[row('IP-адрес узла',ip),row('Маска',m)];
+ const sol=[row('IP-адрес узла',ip,p),row('Маска',m,p),row('Адрес сети',net,p)];
+ const pre=`<p>Узел с IP-адресом <b>${ipS(ip)}</b> находится в сети с маской <b>${ipS(m)}</b>.</p>`;
+ const net0=`${PYH}\n\nnet = ip_network('${ipS(ip)}/${ipS(m)}', strict=False)\n`;
+ if(v==0){
+  const a=byte(net,k);
+  return{type:'net',given,sol,answer:a,
+   text:pre+`<p>Чему равен ${ord[k]} слева байт адреса сети? Ответ запишите десятичным числом.</p>`,
+   steps:[`Маска <code>${ipS(m)}</code> в двоичном виде — ${p} единиц, затем ${32-p} нулей (префикс /${p}).`,
+    `Адрес сети = IP AND маска. Где байт маски 255, байт IP переписываем; где 0 — пишем 0.`,
+    `${cap(ord[k])} байт считаем побитно: IP <code>${byte(ip,k)} = ${b8(byte(ip,k))}</code>, маска <code>${byte(m,k)} = ${b8(byte(m,k))}</code>. Единица получается только там, где единицы в обоих: <code>${b8(a)} = ${a}</code>.`,
+    `Адрес сети: <code>${ipS(net)}</code>. Ответ: <b>${a}</b>.`],
+   py:net0+`print(net.network_address)`};
+ }
+ const a=2**(32-p);
+ return{type:'net',given,sol,answer:a,
+  text:pre+`<p>Сколько всего IP-адресов в этой сети (включая адрес сети и широковещательный адрес)?</p>`,
+  steps:[`Маска <code>${ipS(m)}</code> — это /${p}: ${p} единиц и ${32-p} нулей.`,
+   `Нули маски — биты узла, они могут быть любыми. Вариантов 2<sup>${32-p}</sup> = ${a}.`,
+   `Ответ: <b>${a}</b>. (Узлам из них можно выдать ${a-2}: без адреса сети и широковещательного.)`],
+  py:net0+`print(net.num_addresses)`};
+}
+
+function genMask(){
+ for(;;){
+  const ip=randIp(),p0=R(16,29),net=and(ip,M(p0));
+  if(ip===net)continue;
+  const P=[];for(let p=0;p<=32;p++)if(and(ip,M(p))===net)P.push(p);
+  if(P.length<2||P.length>6)continue;
+  const lo=P[0],hi=P[P.length-1],opts=[0,3];
+  if(lo%8)opts.push(1);if(hi%8)opts.push(2);
+  const v=pick(opts);
+  let q,a;
+  if(v==0){q='Сколько существует различных возможных значений маски этой сети?';a=P.length}
+  else if(v==1){const k=lo>>3;q=`Чему равно наименьшее возможное значение ${ordG[k]} слева байта маски?`;a=byte(M(lo),k)}
+  else if(v==2){const k=hi>>3;q=`Чему равно наибольшее возможное значение ${ordG[k]} слева байта маски?`;a=byte(M(hi),k)}
+  else if(Math.random()<.5){q='Какое наименьшее количество единиц может быть в маске этой сети?';a=lo}
+  else{q='Какое наибольшее количество единиц может быть в маске этой сети?';a=hi}
+  return{type:'mask',answer:a,
+   text:`<p>Узел с IP-адресом <b>${ipS(ip)}</b> находится в сети с адресом <b>${ipS(net)}</b>.</p><p>${q} Ответ запишите десятичным числом.</p>`,
+   given:[row('IP-адрес узла',ip),row('Адрес сети',net)],
+   sol:[row('IP-адрес узла',ip,null,[lo,hi]),row('Адрес сети',net,null,[lo,hi]),row(`Маска с ${lo} единицами`,M(lo),lo),row(`Маска с ${hi} единицами`,M(hi),hi)],
+   steps:[`Запишем IP-адрес и адрес сети в двоичном виде (таблица выше).`,
+    `Все единицы адреса сети должны оказаться под единицами маски. Последняя единица адреса сети — бит №${lo}, значит, единиц в маске <b>не меньше ${lo}</b>.`,
+    `Под единицами маски IP-адрес и адрес сети обязаны совпадать. Первое расхождение (в IP 1, в адресе сети 0) — бит №${hi+1}, значит, единиц в маске <b>не больше ${hi}</b>.`,
+    `Подходит любая маска от /${lo} до /${hi} — всего ${P.length}:<div class="chips">${P.map(p=>`<span>/${p} <code>${ipS(M(p))}</code></span>`).join('')}</div>`,
+    `Ответ: <b>${a}</b>.`],
+   py:`${PYH}\n\nfor p in range(33):\n    net = ip_network('${ipS(ip)}/' + str(p), strict=False)\n    if str(net.network_address) == '${ipS(net)}':\n        print(p, net.netmask)`};
+ }
+}
+
+function genTwo(){
+ for(;;){
+  const A=randIp(),p=R(20,29),base=and(A,M(p)),B=(base+R(1,2**(32-p)-2))>>>0;
+  if(A===B)continue;
+  const bad=q=>{const n=and(A,M(q)),b=bc(A,q),r=[];
+   if(A===n)r.push('первый адрес становится адресом сети');if(A===b)r.push('первый адрес становится широковещательным');
+   if(B===n)r.push('второй адрес становится адресом сети');if(B===b)r.push('второй адрес становится широковещательным');return r};
+  const L=Math.clz32((A^B)>>>0);
+  let q=L;while(q>0&&bad(q).length)q--;
+  if(q<8||bad(q).length)continue;
+  const opts=[0,1];if(q%8)opts.push(2);
+  const v=pick(opts);let qq,a;
+  if(v==0){qq='Какое наименьшее количество IP-адресов может быть в этой сети?';a=2**(32-q)}
+  else if(v==1){qq='Какое наибольшее количество единиц может быть в маске этой сети?';a=q}
+  else{const k=q>>3;qq=`Чему равно наибольшее возможное значение ${ordG[k]} слева байта маски?`;a=byte(M(q),k)}
+  const steps=[`Сравним адреса побитно: первые ${L} бит совпадают, бит №${L+1} различается. Значит, в маске <b>не больше ${L}</b> единиц.`];
+  if(q<L){
+   for(let t=L;t>q;t--)steps.push(`Маска /${t} не подходит: ${bad(t).join(' и ')} (все биты узла ${bad(t).some(s=>s.includes('широк'))?'— единицы':'— нули'}).`);
+   steps.push(`Маска /${q} подходит: оба адреса в одной сети и ни один не совпадает с адресом сети или широковещательным.`);
+  }else steps.push(`При маске /${q} ни один адрес не совпадает с адресом сети (все биты узла — нули) или широковещательным (все — единицы). Подходит.`);
+  steps.push(`Больше единиц в маске — меньше адресов в сети. Наибольшая маска /${q} = <code>${ipS(M(q))}</code>, в сети 2<sup>${32-q}</sup> = ${2**(32-q)} адресов.`);
+  steps.push(`Ответ: <b>${a}</b>.`);
+  return{type:'two',answer:a,
+   text:`<p>Два узла с IP-адресами <b>${ipS(A)}</b> и <b>${ipS(B)}</b> находятся в одной сети.</p><p>${qq} Ответ запишите десятичным числом.</p>`,
+   given:[row('Первый узел',A),row('Второй узел',B)],
+   sol:[row('Первый узел',A,q,[0,L]),row('Второй узел',B,q,[0,L]),row(`Маска /${q}`,M(q),q),row('Адрес сети',and(A,M(q)),q)],
+   steps,
+   py:`from ipaddress import ip_network, ip_address\n\nA = ip_address('${ipS(A)}')\nB = ip_address('${ipS(B)}')\nfor p in range(33):\n    net = ip_network(f'{A}/{p}', strict=False)\n    ends = {net.network_address, net.broadcast_address}\n    if B in net and A not in ends and B not in ends:\n        print(p, net.netmask, net.num_addresses)\n# последняя строка вывода — самая длинная маска`};
+ }
+}
+
+function genCount(){
+ const p=R(18,26),ip=randIp(),m=M(p),net=and(ip,m),n=32-p,f=ones(net);
+ const c=R(0,3);let k,t,ph,pc,test;
+ if(c==0){k=R(2,5);ph=`кратно ${k}`;pc=`% ${k} == 0`;test=x=>x%k==0}
+ else if(c==1){k=R(3,5);ph=`не кратно ${k}`;pc=`% ${k} != 0`;test=x=>x%k!=0}
+ else if(c==2){t=f+Math.round(n/2)+R(-2,1);ph=`больше ${t}`;pc=`> ${t}`;test=x=>x>t}
+ else{t=f+Math.round(n/2)+R(-1,2);ph=`не больше ${t}`;pc=`<= ${t}`;test=x=>x<=t}
+ const js=[];for(let j=0;j<=n;j++)if(test(f+j))js.push(j);
+ const a=js.reduce((s,j)=>s+C(n,j),0);
+ return{type:'count',answer:a,
+  text:`<p>Сеть задана IP-адресом <b>${ipS(net)}</b> и маской сети <b>${ipS(m)}</b>.</p><p>Сколько в этой сети IP-адресов, для которых количество единиц в двоичной записи IP-адреса ${ph}? Учитываются все адреса сети, включая адрес сети и широковещательный.</p>`,
+  given:[row('Адрес сети',net),row('Маска',m)],
+  sol:[row('Адрес сети',net,p),row('Маска',m,p)],
+  steps:[`На экзамене такую задачу быстрее решить программой — она на вкладке «На Python». Ниже — как получить ответ без компьютера.`,
+   `Маска /${p}: первые ${p} бит у всех адресов сети такие же, как у адреса сети. В них ${f} единиц.`,
+   `Остальные ${n} бит любые. Если среди них j единиц, всего в адресе ${f}+j единиц; таких адресов C(${n}, j) — число сочетаний.`,
+   `Условие «${ph}» выполняется при j = ${js.join(', ')||'—'}:<div class="chips">${js.map(j=>`<span>C(${n},${j}) = ${C(n,j)}</span>`).join('')}</div>`,
+   `Сумма: <b>${a}</b>.`],
+  py:`${PYH}\n\nnet = ip_network('${ipS(net)}/${ipS(m)}')\ncnt = 0\nfor ip in net:\n    if bin(int(ip)).count('1') ${pc}:\n        cnt += 1\nprint(cnt)`};
+}
+const T={net:['Адрес сети',genNet],mask:['Маска по адресу сети',genMask],two:['Два узла в одной сети',genTwo],count:['Подсчёт адресов',genCount]};
+/*END*/
+
+const $=id=>document.getElementById(id);
+const LS='ip13-v1';
+let st={ok:0,all:0,streak:0};
+try{Object.assign(st,JSON.parse(localStorage.getItem(LS)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(LS,JSON.stringify(st))}catch(e){}};
+let S;
+
+function bitsHtml(r){
+ let h='';
+ for(let b=0;b<4;b++){
+  h+='<span class="byte">';
+  for(let i=b*8;i<b*8+8;i++){
+   const bit=(r.v>>>(31-i))&1;
+   let c=r.s==null?'':(i<r.s?'n':'h');
+   if(r.mk&&i>=r.mk[0]&&i<r.mk[1])c+=' mk';
+   if(r.s!=null&&i===r.s&&i>0)c+=' cut';
+   if(bit)c+=' one';
+   h+=`<i class="${c}">${bit}</i>`;
+  }
+  h+='</span>';
+ }
+ return h;
+}
+function render(){
+ const t=S.task;
+ for(const b of $('modes').children)b.setAttribute('aria-pressed',b.dataset.m===S.mode);
+ $('tlabel').textContent=T[t.type][0];
+ $('q').innerHTML=t.text;
+ const rows=S.shown?t.sol:t.given;
+ $('grid').innerHTML=rows.map(r=>`<div class="brow"><div class="bl"><span>${r.l}</span><code>${ipS(r.v)}</code></div><div class="bb">${bitsHtml(r)}</div></div>`).join('');
+ $('cap').hidden=!S.shown;
+ $('sol').hidden=!S.shown;
+ $('steps').innerHTML=t.steps.map(s=>`<li>${s}</li>`).join('');
+ $('py').textContent=t.py;
+ $('tHand').setAttribute('aria-selected',S.tab==='hand');$('tPy').setAttribute('aria-selected',S.tab==='py');
+ $('pHand').hidden=S.tab!=='hand';$('pPy').hidden=S.tab!=='py';
+ const v=$('verdict');v.className=S.verdict?S.verdict[0]:'';v.textContent=S.verdict?S.verdict[1]:'';
+ $('sOk').textContent=st.ok;$('sAll').textContent=st.all;$('sStr').textContent=st.streak;
+}
+function count(ok){if(S.done)return;S.done=true;st.all++;if(ok){st.ok++;st.streak++}else st.streak=0;save()}
+function next(){
+ const m=S.mode==='all'?pick(Object.keys(T)):S.mode;
+ S.task=T[m][1]();S.shown=false;S.done=false;S.verdict=null;S.tab='hand';
+ $('ans').value='';render();
+}
+function check(){
+ const raw=$('ans').value.replace(/\s/g,'');
+ if(S.verdict&&S.verdict[0]==='ok'){next();$('ans').focus();return}
+ if(!/^\d+$/.test(raw)){S.verdict=['bad','Введите целое число.'];render();return}
+ const ok=+raw===S.task.answer;count(ok);
+ S.verdict=ok?['ok','Верно! Нажмите Enter — будет новая задача.']:['bad','Неверно. Попробуйте ещё раз или откройте разбор.'];
+ render();
+}
+function start(d){
+ S=d&&d.task?d:{mode:'all',task:null,shown:false,done:false,verdict:null,tab:'hand'};
+ if(!S.task){try{const m=localStorage.getItem(LS+'-mode');if(m&&(m==='all'||T[m]))S.mode=m}catch(e){}}
+ $('modes').innerHTML=[['all','Все типы'],...Object.entries(T).map(([k,v])=>[k,v[0]])].map(([k,l])=>`<button type="button" data-m="${k}">${l}</button>`).join('');
+ $('mb').innerHTML=[0,1,2,3,4,5,6,7,8].map(i=>`<div><small>${i}</small><b>${M(i)>>>24}</b></div>`).join('');
+ if(S.task){$('ans').value=d.typed||'';render()}else next();
+}
+$('modes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.mode=b.dataset.m;try{localStorage.setItem(LS+'-mode',S.mode)}catch(x){}next()});
+$('f').addEventListener('submit',e=>{e.preventDefault();check()});
+$('next').addEventListener('click',()=>{next();$('ans').focus()});
+$('show').addEventListener('click',()=>{if(!S.done)count(false);S.shown=!S.shown;render()});
+$('tHand').addEventListener('click',()=>{S.tab='hand';render()});
+$('tPy').addEventListener('click',()=>{S.tab='py';render()});
+$('copy').addEventListener('click',async()=>{const b=$('copy');try{await navigator.clipboard.writeText(S.task.py);b.textContent='Скопировано'}catch(e){b.textContent='Не удалось — выделите код вручную'}setTimeout(()=>b.textContent='Скопировать код',1800)});
+const h=window.claude?.hot;
+h?.snapshot?.(()=>({...S,typed:$('ans').value}));
+h?.ready?h.ready(start):start(h?.data??null);
+}
+</script>
+</body>
+</html>
