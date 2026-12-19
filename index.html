@@ -4,155 +4,192 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Задание 13: IP-адреса</title>
-<meta name="claude:search" content="Тренажёр к заданию 13 ЕГЭ по информатике про IP-адреса и маски сети. Ученик получает случайную задачу (адрес сети, маска по адресу сети, два узла в одной сети, подсчёт адресов), вводит ответ и сразу видит проверку и разбор: побитовую таблицу и решение на Python. Голубые и коричневые клетки битов, как на карте; внизу шпаргалка.">
+<meta name="claude:search" content="Тренажёр к заданию 13 ЕГЭ по информатике про IP-адреса и маски сети. Ученик получает случайную задачу (адрес сети, маска по адресу сети, два узла в одной сети, подсчёт адресов), вводит ответ и сразу видит проверку и разбор: побитовую таблицу, шаги решения и код на Python. Строгое чёрно-белое оформление с одним красным акцентом и знаком «//», как в учебных материалах школы; внизу шпаргалка.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&family=Overpass+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Inter+Tight:wght@800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <script>{const q=location.search,r=document.documentElement;let f=false;try{f=top!==self}catch(e){f=true}
 if(!/[?&]full\b/.test(q)&&(/[?&]embed\b/.test(q)||f&&!/claude/.test(location.hostname))){r.classList.add('embed');r.dataset.theme='light'}}</script>
 <style>
+/* Токены дизайн-системы «Усатый репетитор» */
 :root{color-scheme:light dark;
---bg:light-dark(#fbfbf2,#0d1c24);--sea:light-dark(#bfe3ee,#143a48);--card:light-dark(#ffffff,#122833);
---ink:light-dark(#13242e,#e3eef1);--mut:light-dark(#4d606b,#9db4be);--brown:light-dark(#a8551b,#e39a62);
---netc:light-dark(#f2dcc6,#4b2f1a);--mag:light-dark(#d6127e,#ff5cae);--ok:light-dark(#0b6e8a,#5cc8e6);
---line:light-dark(#dcdac8,#24414e)}
+--paper:light-dark(#ffffff,#15181b);--ink:light-dark(#1e2226,#eceef0);--ink-soft:light-dark(#3d444b,#c4c9cf);
+--muted:light-dark(#565e66,#9aa2aa);--line:light-dark(#8a9199,#5a626a);--fill-soft:light-dark(#e6e8ec,#262b30);
+--block:light-dark(#1d2125,#384047);--on-block:#fff;--accent:light-dark(#c4161c,#ff6b6f);--accent-fill:#d61820;
+--code-bg:#1d2125;--code-text:#e6e8ec;--code-keyword:#c678dd;--code-function:#61afef;--code-number:#d19a66;
+--code-string:#98c379;--code-builtin:#56b6c2;--code-comment:#8b919c;
+--display:"Inter Tight","DejaVu Sans Condensed","Arial Narrow",sans-serif;--sans:Inter,system-ui,sans-serif;
+--mono:"JetBrains Mono","DejaVu Sans Mono",ui-monospace,monospace}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
+*{box-sizing:border-box;min-width:0;border-radius:0}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.55 Overpass,system-ui,sans-serif;overflow-x:clip}
-.band{padding-block:clamp(22px,3.5vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
-.wrap{max-width:1240px;margin:0 auto}
-header{background:var(--sea)}
-header .wrap{display:flex;flex-wrap:wrap;gap:12px 32px;align-items:end;justify-content:space-between}
-h1{font-weight:800;font-size:clamp(32px,5vw,52px);line-height:1.05;margin:0}
-header p{margin:6px 0 0;color:var(--mut)}
-#stats{display:flex;gap:24px}
-#stats div{display:grid}
-#stats b{font-size:32px;line-height:1;font-weight:800}
-#stats span{font-size:14px;color:var(--mut)}
-nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
-nav button{font:inherit;font-size:15px;min-height:44px;padding:8px 16px;border-radius:22px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
-nav button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-button:focus-visible,input:focus-visible{outline:3px solid var(--mag);outline-offset:2px}
-main .wrap{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
-#card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,3vw,32px)}
-#tlabel{font-size:14px;color:var(--brown);font-weight:600;margin:0 0 6px}
-#q{font-size:18px;max-width:70ch}
-#q p{margin:0 0 8px}
-#q b{font-family:"Overpass Mono",monospace;font-weight:700;white-space:nowrap}
-.note{font-size:14px;color:var(--mut)}
+body{background:var(--paper);color:var(--ink);font:16px/1.55 var(--sans);overflow-x:clip}
+b,strong{font-weight:700}
+.band{padding-block:clamp(20px,3.5vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1040px;margin:0 auto}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+/* Шапка (DocHeader) */
+header .wrap{display:flex;flex-wrap:wrap;gap:16px 40px;align-items:end;justify-content:space-between}
+.eyebrow{font:700 13px/1.3 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin:0 0 6px}
+h1{font:800 clamp(34px,6vw,52px)/1.05 var(--display);letter-spacing:.01em;text-transform:uppercase;margin:0 0 10px}
+.doctype{display:inline-block;background:var(--accent-fill);color:var(--on-block);font:800 18px/1.2 var(--display);text-transform:uppercase;padding:3px 8px}
+.tags{display:flex;flex-wrap:wrap;gap:6px 16px;margin:14px 0 0;padding:0;list-style:none;font:700 13px/1.4 var(--sans);letter-spacing:.02em;text-transform:uppercase;color:var(--muted)}
+.tags li::before{content:"• "}
+#stats{display:flex;gap:0;border:1px solid var(--line)}
+#stats div{display:grid;justify-items:center;padding:8px 16px;border-left:1px solid var(--line)}
+#stats div:first-child{border-left:0}
+#stats b{font:800 30px/1.1 var(--display)}
+#stats span{font:700 13px/1.3 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.rule{border:0;border-top:1px solid var(--line);margin:18px 0 0}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+nav button{font:700 13px/1.2 var(--mono);letter-spacing:.04em;text-transform:uppercase;min-height:44px;padding:8px 14px;border:1px solid var(--ink);background:transparent}
+nav button[aria-pressed=true]{background:var(--block);border-color:var(--block);color:var(--on-block)}
+
+/* Задача */
+main.band{padding-top:0}
+.h-section{font:800 18px/1.3 var(--display);text-transform:uppercase;margin:0 0 12px}
+.h-section::before{content:"//";color:var(--accent);margin-right:8px;letter-spacing:.05em}
+.label{font:700 12px/1.3 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin-right:8px}
+.condition{border:2px solid var(--ink);padding:12px 16px;font-size:17px}
+.condition p{margin:0 0 6px;max-width:70ch}
+.condition p:last-child{margin:0}
+.condition b{font:700 .95em var(--mono);white-space:nowrap}
 .scroll{overflow-x:auto}
-#grid{margin:18px 0 6px;display:grid;gap:10px}
+#grid{margin:16px 0 4px;display:grid;gap:10px}
 .brow{min-width:520px}
-.bl{display:flex;gap:12px;align-items:baseline;font-size:14px;color:var(--mut)}
-.bl code{font:700 15px "Overpass Mono",monospace;color:var(--ink)}
-.bb{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:3px}
+.bl{display:flex;gap:12px;align-items:baseline;font:700 12px/1.3 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.bl code{background:none;padding:0;font:700 15px var(--mono);letter-spacing:0;color:var(--ink);text-transform:none}
+.bb{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:4px}
 .byte{display:grid;grid-template-columns:repeat(8,minmax(0,1fr))}
-.byte i{font:400 15px/30px "Overpass Mono",monospace;font-style:normal;text-align:center;background:var(--bg);border:1px solid var(--line);margin-left:-1px}
-.byte i.n{background:var(--netc)}
-.byte i.h{background:var(--sea)}
-.byte i.mk{box-shadow:inset 0 -4px 0 var(--mag)}
-.byte i.cut{border-left:3px solid var(--mag)}
-.byte i.one{font-weight:700}
-#cap{font-size:14px;color:var(--mut);margin:4px 0 0}
+.byte i{font:400 15px/30px var(--mono);font-style:normal;text-align:center;background:var(--paper);border:1px solid var(--line);margin-left:-1px;color:var(--ink-soft)}
+.byte i.n{background:var(--fill-soft)}
+.byte i.one{font-weight:700;color:var(--ink)}
+.byte i.mk{box-shadow:inset 0 -4px 0 var(--accent)}
+.byte i.cut{border-left:3px solid var(--accent)}
+#cap{font-size:14px;color:var(--muted);margin:6px 0 0}
 form{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;align-items:center}
-#ans{font:700 20px "Overpass Mono",monospace;width:11em;min-height:48px;padding:6px 12px;border:2px solid var(--ink);border-radius:10px;background:var(--bg);color:var(--ink)}
-.btn{font:600 16px Overpass,system-ui,sans-serif;min-height:48px;padding:8px 18px;border-radius:10px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
-.btn.alt{background:transparent;color:var(--ink)}
-#verdict{min-height:28px;margin:12px 0 0;font-weight:600}
-#verdict.ok{color:var(--ok)}#verdict.bad{color:var(--mag)}
-#sol{border-top:1px solid var(--line);margin-top:20px;padding-top:16px}
+#ans{font:700 20px var(--mono);width:10em;min-height:48px;padding:6px 12px;border:2px solid var(--ink);background:var(--paper);color:var(--ink)}
+.btn{font:800 16px/1 var(--display);text-transform:uppercase;letter-spacing:.02em;min-height:48px;padding:8px 18px;border:2px solid var(--block);background:var(--block);color:var(--on-block)}
+.btn.alt{background:transparent;color:var(--ink);border-color:var(--ink)}
+#verdict{margin:14px 0 0}
+#verdict:empty{display:none}
+.answer{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;background:var(--block);color:var(--on-block);padding:10px 14px;font:800 18px/1.3 var(--display)}
+.answer .chip{background:var(--accent-fill);text-transform:uppercase;font:700 12px/1.3 var(--mono);letter-spacing:.1em;padding:3px 8px}
+.answer small{font:400 14px var(--sans);opacity:.85}
+.wrong{border:2px solid var(--accent);padding:10px 14px}
+#sol{margin-top:28px}
 #sol[hidden]{display:none}
-.tabs{display:flex;gap:6px;flex-wrap:wrap}
-.tabs button{font:600 15px Overpass,system-ui,sans-serif;min-height:44px;padding:6px 14px;border:0;border-bottom:3px solid transparent;background:none;color:var(--mut);cursor:pointer}
-.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--brown)}
-ol.steps{padding-left:1.4em;max-width:75ch}
-ol.steps li{margin:8px 0}
-ol.steps code,.chips code{font-family:"Overpass Mono",monospace;font-size:15px}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
-.chips span{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:2px 8px;font-size:14px}
-pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:14px;font:14px/1.5 "Overpass Mono",monospace;margin:10px 0 0}
+.tabs{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;border-bottom:1px solid var(--line);margin-bottom:14px}
+.tabs .label{margin-right:6px}
+.tabs button{font:700 13px/1.2 var(--mono);letter-spacing:.06em;text-transform:uppercase;min-height:44px;padding:6px 2px;border:0;border-bottom:3px solid transparent;background:none;color:var(--muted)}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--accent)}
+ol.steps{list-style:none;counter-reset:s;margin:0 0 14px;padding:0;max-width:75ch}
+ol.steps li{counter-increment:s;position:relative;padding-left:28px;margin-bottom:10px}
+ol.steps li::before{content:counter(s) ".";position:absolute;left:0;font-weight:700;color:var(--accent)}
+code{font-family:var(--mono);font-size:.92em;background:var(--fill-soft);padding:1px 4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chips span{border:1px solid var(--line);padding:3px 8px;font:14px var(--mono)}
+.chips span code{background:none;padding:0}
+.code{background:var(--code-bg);color:var(--code-text);font:14px/1.6 var(--mono);padding:12px 16px;margin:0;white-space:pre;overflow-x:auto;border-left:3px solid var(--accent-fill)}
+.tk-kw{color:var(--code-keyword)}.tk-fn{color:var(--code-function)}.tk-num{color:var(--code-number)}
+.tk-str{color:var(--code-string)}.tk-bi{color:var(--code-builtin)}.tk-com{color:var(--code-comment);font-style:italic}
 #copy{margin-top:12px}
-#theory{background:var(--sea)}
-#theory h2{font-size:28px;line-height:1.1;margin:0 0 16px;font-weight:800}
-.th{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px 40px}
-.th ul{margin:0;padding-left:1.2em}
-.th li{margin:6px 0}
-.mb{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));border:1.5px solid var(--ink);border-radius:8px;overflow:hidden;background:var(--card)}
-.mb div{text-align:center;padding:6px 0;border-left:1px solid var(--line);font:15px "Overpass Mono",monospace}
-.mb div:first-child{border-left:0}
-.mb small{display:block;font:12px Overpass,sans-serif;color:var(--mut)}
-.mb b{font-weight:700}
-.mbcap{font-size:14px;color:var(--mut);margin:8px 0 0}
-#theory summary{cursor:pointer;margin-bottom:12px}
-#theory summary h2{display:inline;margin:0}
+
+/* Шпаргалка */
+#theory{border-top:1px solid var(--line)}
+#theory summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:12px;min-height:44px}
+#theory summary::-webkit-details-marker{display:none}
+#theory summary::after{content:"+";font:700 20px var(--mono);color:var(--accent)}
+#theory details[open] summary::after{content:"−"}
+#theory .h-section{margin:0}
+.th{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px 24px;margin-top:12px}
+.bullets{list-style:none;margin:0;padding:0}
+.bullets li{position:relative;padding-left:20px;margin-bottom:8px}
+.bullets li::before{content:"";position:absolute;left:4px;top:.65em;width:6px;height:6px;border-radius:50%;background:var(--accent)}
+table.mb{border-collapse:collapse;width:100%;font:15px/1.45 var(--mono)}
+.mb th{background:var(--block);color:var(--on-block);font-weight:700;padding:6px 4px;border:1px solid var(--block);text-align:center}
+.mb td{padding:6px 4px;border:1px solid var(--line);text-align:center}
+.mb .rh{background:var(--fill-soft);font-weight:700;text-align:left;padding-inline:8px;font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.mbcap{font-size:14px;color:var(--muted);margin:8px 0 0}
+footer .wrap{display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:space-between;border-top:1px solid var(--line);padding-top:6px;font:13px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+footer .wrap span:first-child::first-letter{color:var(--accent)}
+footer.band{padding-top:0}
+
+/* Компактный режим внутри урока (SkillSpace) */
 .embed .band{padding-block:10px}
+.embed main.band{padding-top:0}
 .embed header .wrap{align-items:center}
-.embed h1{font-size:22px}
-.embed header p{display:none}
-.embed #stats{gap:14px}
+.embed .eyebrow,.embed .tags,.embed .rule,.embed footer{display:none}
+.embed h1{font-size:22px;margin:0;display:inline}
+.embed .doctype{font-size:13px;margin-left:8px;vertical-align:3px}
+.embed #stats div{padding:2px 10px}
 .embed #stats b{font-size:20px}
-.embed #stats span{font-size:13px}
+.embed #stats span{font-size:12px}
 .embed nav{margin-top:8px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
-.embed nav button{min-height:36px;padding:4px 12px;font-size:14px;white-space:nowrap;flex:none}
-.embed #card{display:flex;flex-direction:column;padding:12px 14px;border-radius:10px}
-.embed #q{font-size:16px}
-.embed #q p{margin:0 0 4px}
-.embed form{order:1;margin-top:8px}
-.embed #verdict{order:2;margin-top:6px;min-height:0}
+.embed nav button{min-height:36px;padding:4px 10px;font-size:12px;white-space:nowrap;flex:none}
+.embed #card{display:flex;flex-direction:column}
+.embed .h-section{font-size:15px;margin-bottom:6px}
+.embed .condition{font-size:15px;padding:8px 12px}
+.embed .condition p{margin:0 0 3px}
+.embed form{order:1;margin-top:8px;gap:8px}
+.embed #verdict{order:2;margin-top:8px}
 .embed .scroll{order:3}
 .embed #cap{order:4}
 .embed #sol{order:5}
 .embed #grid{margin:10px 0 4px}
 .embed #ans{min-height:42px;font-size:18px;width:7.5em}
-.embed form{gap:8px}
+.embed .btn{min-height:42px;padding:6px 12px;font-size:15px}
 .embed form .note{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-.embed .btn{min-height:42px;padding:6px 14px;font-size:15px}
-.embed #theory h2{font-size:18px}
-@media(prefers-reduced-motion:no-preference){.btn,nav button{transition:background .15s}}
+.embed #theory .h-section{font-size:15px}
 </style>
 </head>
 <body>
 <header class="band">
  <div class="wrap">
   <div>
-   <h1>Задание 13: IP-адреса</h1>
-   <p>Тренажёр ЕГЭ по информатике: решайте, проверяйте, смотрите разбор</p>
+   <p class="eyebrow">// ЕГЭ · Информатика · Задание 13</p>
+   <h1>IP-адреса и маски</h1>
+   <span class="doctype">Тренажёр</span>
+   <ul class="tags"><li>Случайные задачи</li><li>Проверка сразу</li><li>Разбор вручную и на Python</li></ul>
   </div>
-  <div id="stats">
+  <div id="stats" aria-label="Статистика">
    <div><b id="sOk">0</b><span>верно</span></div>
    <div><b id="sAll">0</b><span>решено</span></div>
    <div><b id="sStr">0</b><span>серия</span></div>
   </div>
  </div>
- <div class="wrap"><nav id="modes" aria-label="Тип задач"></nav></div>
+ <div class="wrap"><hr class="rule"><nav id="modes" aria-label="Тип задач"></nav></div>
 </header>
 
 <main class="band">
  <div class="wrap">
   <section id="card" aria-live="polite">
-   <p id="tlabel"></p>
-   <div id="q"></div>
+   <h2 class="h-section" id="tlabel"></h2>
+   <div class="condition"><span class="label">Условие</span><div id="q"></div></div>
    <div class="scroll"><div id="grid"></div></div>
-   <p id="cap" hidden>Коричневые клетки — часть сети (под единицами маски), голубые — часть узла. Розовая черта — граница маски, розовое подчёркивание — зона, о которой идёт речь в разборе.</p>
+   <p id="cap" hidden>Серые клетки — часть сети (под единицами маски), белые — часть узла. Красная черта — граница маски, красное подчёркивание — зона, о которой идёт речь в решении.</p>
    <form id="f" autocomplete="off">
-    <label for="ans" class="note">Ответ</label>
+    <label for="ans" class="label note">Ответ</label>
     <input id="ans" inputmode="numeric" placeholder="число">
     <button class="btn" type="submit">Проверить</button>
-    <button class="btn alt" type="button" id="show">Разбор</button>
+    <button class="btn alt" type="button" id="show">Решение</button>
     <button class="btn alt" type="button" id="next">Новая задача</button>
    </form>
-   <p id="verdict"></p>
+   <div id="verdict"></div>
    <div id="sol" hidden>
     <div class="tabs" role="tablist">
+     <span class="label">Решение</span>
      <button role="tab" id="tHand" aria-selected="true">Вручную</button>
      <button role="tab" id="tPy" aria-selected="false">На Python</button>
     </div>
     <div id="pHand"><ol class="steps" id="steps"></ol></div>
     <div id="pPy" hidden>
-     <pre><code id="py"></code></pre>
+     <pre class="code" id="py"></pre>
      <button class="btn alt" type="button" id="copy">Скопировать код</button>
     </div>
+    <div id="ansbar"></div>
    </div>
   </section>
  </div>
@@ -161,26 +198,30 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding
 <section id="theory" class="band">
  <div class="wrap">
   <details id="thd" open>
-  <summary><h2>Шпаргалка</h2></summary>
+  <summary><h2 class="h-section">Шпаргалка</h2></summary>
   <div class="th">
-   <ul>
+   <ul class="bullets">
     <li>IP-адрес — 32 бита: четыре байта по 8 бит, каждый записан десятичным числом от 0 до 255.</li>
-    <li>Маска — сначала идут только единицы, потом только нули. Число единиц — длина префикса: маска 255.255.240.0 = /20.</li>
-    <li><b>Адрес сети = IP-адрес AND маска.</b> Где байт маски 255, байт IP переписываем; где 0 — пишем 0; остальное считаем в двоичном виде.</li>
+    <li>Маска — сначала только единицы, потом только нули. Число единиц — длина префикса: маска 255.255.240.0 = /20.</li>
+    <li><b>Адрес сети = IP-адрес AND маска.</b> Где байт маски 255, байт IP переписывай; где 0 — пиши 0; остальное считай в двоичном виде.</li>
    </ul>
-   <ul>
-    <li>Адресов в сети 2<sup>k</sup>, где k — число нулей в маске. Узлам достаётся на 2 меньше: адрес сети (все биты узла — нули) и широковещательный (все биты узла — единицы) узлам не выдают.</li>
+   <ul class="bullets">
+    <li>Адресов в сети 2<sup>k</sup>, где k — число нулей в маске. Узлам достаётся на 2 меньше: адрес сети (биты узла — нули) и широковещательный (биты узла — единицы) узлам не выдают.</li>
     <li>Два узла в одной сети ⇔ у них совпадают все биты под единицами маски.</li>
-    <li>В Python: <code>ip_network('a.b.c.d/маска', strict=False)</code> из модуля <code>ipaddress</code>; у сети есть <code>network_address</code>, <code>netmask</code>, <code>num_addresses</code>, а по ней можно пройти циклом.</li>
+    <li>В Python: <code>ip_network('a.b.c.d/маска', strict=False)</code> из модуля <code>ipaddress</code>; у сети есть <code>network_address</code>, <code>netmask</code>, <code>num_addresses</code>, по ней можно пройти циклом.</li>
    </ul>
    <div>
-    <div class="mb" id="mb"></div>
-    <p class="mbcap">Все возможные значения байта маски: сверху — сколько в нём единиц.</p>
+    <div class="scroll"><table class="mb" id="mb"></table></div>
+    <p class="mbcap">Все возможные значения байта маски.</p>
    </div>
   </div>
   </details>
  </div>
 </section>
+
+<footer class="band">
+ <div class="wrap"><span>// Усатый репетитор · ЕГЭ · Задание 13</span><span>Тренажёр</span></div>
+</footer>
 
 <script>
 {
@@ -214,8 +255,8 @@ function genNet(){
   return{type:'net',given,sol,answer:a,
    text:pre+`<p>Чему равен ${ord[k]} слева байт адреса сети? Ответ запишите десятичным числом.</p>`,
    steps:[`Маска <code>${ipS(m)}</code> в двоичном виде — ${p} единиц, затем ${32-p} нулей (префикс /${p}).`,
-    `Адрес сети = IP AND маска. Где байт маски 255, байт IP переписываем; где 0 — пишем 0.`,
-    `${cap(ord[k])} байт считаем побитно: IP <code>${byte(ip,k)} = ${b8(byte(ip,k))}</code>, маска <code>${byte(m,k)} = ${b8(byte(m,k))}</code>. Единица получается только там, где единицы в обоих: <code>${b8(a)} = ${a}</code>.`,
+    `Адрес сети = IP AND маска. Где байт маски 255, байт IP переписывай; где 0 — пиши 0.`,
+    `${cap(ord[k])} байт считай побитно: IP <code>${byte(ip,k)} = ${b8(byte(ip,k))}</code>, маска <code>${byte(m,k)} = ${b8(byte(m,k))}</code>. Единица получается только там, где единицы в обоих: <code>${b8(a)} = ${a}</code>.`,
     `Адрес сети: <code>${ipS(net)}</code>. Ответ: <b>${a}</b>.`],
    py:net0+`print(net.network_address)`};
  }
@@ -224,7 +265,8 @@ function genNet(){
   text:pre+`<p>Сколько всего IP-адресов в этой сети (включая адрес сети и широковещательный адрес)?</p>`,
   steps:[`Маска <code>${ipS(m)}</code> — это /${p}: ${p} единиц и ${32-p} нулей.`,
    `Нули маски — биты узла, они могут быть любыми. Вариантов 2<sup>${32-p}</sup> = ${a}.`,
-   `Ответ: <b>${a}</b>. (Узлам из них можно выдать ${a-2}: без адреса сети и широковещательного.)`],
+   `Узлам из них можно выдать ${a-2}: адрес сети и широковещательный узлам не достаются.`,
+   `Ответ: <b>${a}</b>.`],
   py:net0+`print(net.num_addresses)`};
 }
 
@@ -247,7 +289,7 @@ function genMask(){
    text:`<p>Узел с IP-адресом <b>${ipS(ip)}</b> находится в сети с адресом <b>${ipS(net)}</b>.</p><p>${q} Ответ запишите десятичным числом.</p>`,
    given:[row('IP-адрес узла',ip),row('Адрес сети',net)],
    sol:[row('IP-адрес узла',ip,null,[lo,hi]),row('Адрес сети',net,null,[lo,hi]),row(`Маска с ${lo} единицами`,M(lo),lo),row(`Маска с ${hi} единицами`,M(hi),hi)],
-   steps:[`Запишем IP-адрес и адрес сети в двоичном виде (таблица выше).`,
+   steps:[`Запиши IP-адрес и адрес сети в двоичном виде (таблица выше).`,
     `Все единицы адреса сети должны оказаться под единицами маски. Последняя единица адреса сети — бит №${lo}, значит, единиц в маске <b>не меньше ${lo}</b>.`,
     `Под единицами маски IP-адрес и адрес сети обязаны совпадать. Первое расхождение (в IP 1, в адресе сети 0) — бит №${hi+1}, значит, единиц в маске <b>не больше ${hi}</b>.`,
     `Подходит любая маска от /${lo} до /${hi} — всего ${P.length}:<div class="chips">${P.map(p=>`<span>/${p} <code>${ipS(M(p))}</code></span>`).join('')}</div>`,
@@ -271,7 +313,7 @@ function genTwo(){
   if(v==0){qq='Какое наименьшее количество IP-адресов может быть в этой сети?';a=2**(32-q)}
   else if(v==1){qq='Какое наибольшее количество единиц может быть в маске этой сети?';a=q}
   else{const k=q>>3;qq=`Чему равно наибольшее возможное значение ${ordG[k]} слева байта маски?`;a=byte(M(q),k)}
-  const steps=[`Сравним адреса побитно: первые ${L} бит совпадают, бит №${L+1} различается. Значит, в маске <b>не больше ${L}</b> единиц.`];
+  const steps=[`Сравни адреса побитно: первые ${L} бит совпадают, бит №${L+1} различается. Значит, в маске <b>не больше ${L}</b> единиц.`];
   if(q<L){
    for(let t=L;t>q;t--)steps.push(`Маска /${t} не подходит: ${bad(t).join(' и ')} (все биты узла ${bad(t).some(s=>s.includes('широк'))?'— единицы':'— нули'}).`);
    steps.push(`Маска /${q} подходит: оба адреса в одной сети и ни один не совпадает с адресом сети или широковещательным.`);
@@ -300,7 +342,7 @@ function genCount(){
   text:`<p>Сеть задана IP-адресом <b>${ipS(net)}</b> и маской сети <b>${ipS(m)}</b>.</p><p>Сколько в этой сети IP-адресов, для которых количество единиц в двоичной записи IP-адреса ${ph}? Учитываются все адреса сети, включая адрес сети и широковещательный.</p>`,
   given:[row('Адрес сети',net),row('Маска',m)],
   sol:[row('Адрес сети',net,p),row('Маска',m,p)],
-  steps:[`На экзамене такую задачу быстрее решить программой — она на вкладке «На Python». Ниже — как получить ответ без компьютера.`,
+  steps:[`На экзамене такую задачу быстрее решить программой — она на вкладке «На Python». Ниже — как получить ответ руками.`,
    `Маска /${p}: первые ${p} бит у всех адресов сети такие же, как у адреса сети. В них ${f} единиц.`,
    `Остальные ${n} бит любые. Если среди них j единиц, всего в адресе ${f}+j единиц; таких адресов C(${n}, j) — число сочетаний.`,
    `Условие «${ph}» выполняется при j = ${js.join(', ')||'—'}:<div class="chips">${js.map(j=>`<span>C(${n},${j}) = ${C(n,j)}</span>`).join('')}</div>`,
@@ -316,14 +358,24 @@ let st={ok:0,all:0,streak:0};
 try{Object.assign(st,JSON.parse(localStorage.getItem(LS)||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem(LS,JSON.stringify(st))}catch(e){}};
 let S;
-
+const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KW=new Set(['from','import','for','in','if','and','not','or','as','True','False','None']);
+const BI=new Set(['print','range','str','int','bin','len']);
+function hl(src){
+ return src.replace(/(#.*)|(f?'[^'\n]*')|(\b\d+\b)|(\b[A-Za-z_]\w*\b)|([\s\S])/g,(m,c,s,n,w,o,i,all)=>{
+  if(c)return`<span class="tk-com">${esc(c)}</span>`;
+  if(s)return`<span class="tk-str">${esc(s)}</span>`;
+  if(n)return`<span class="tk-num">${n}</span>`;
+  if(w){if(KW.has(w))return`<span class="tk-kw">${w}</span>`;if(BI.has(w))return`<span class="tk-bi">${w}</span>`;if(all[i+w.length]==='(')return`<span class="tk-fn">${w}</span>`;return w}
+  return esc(o)});
+}
 function bitsHtml(r){
  let h='';
  for(let b=0;b<4;b++){
   h+='<span class="byte">';
   for(let i=b*8;i<b*8+8;i++){
    const bit=(r.v>>>(31-i))&1;
-   let c=r.s==null?'':(i<r.s?'n':'h');
+   let c=r.s!=null&&i<r.s?'n':'';
    if(r.mk&&i>=r.mk[0]&&i<r.mk[1])c+=' mk';
    if(r.s!=null&&i===r.s&&i>0)c+=' cut';
    if(bit)c+=' one';
@@ -333,6 +385,7 @@ function bitsHtml(r){
  }
  return h;
 }
+const bar=(a,note)=>`<div class="answer"><span class="chip">Ответ</span>${a}${note?`<small>${note}</small>`:''}</div>`;
 function render(){
  const t=S.task;
  for(const b of $('modes').children)b.setAttribute('aria-pressed',b.dataset.m===S.mode);
@@ -342,11 +395,14 @@ function render(){
  $('grid').innerHTML=rows.map(r=>`<div class="brow"><div class="bl"><span>${r.l}</span><code>${ipS(r.v)}</code></div><div class="bb">${bitsHtml(r)}</div></div>`).join('');
  $('cap').hidden=!S.shown;
  $('sol').hidden=!S.shown;
- $('steps').innerHTML=t.steps.map(s=>`<li>${s}</li>`).join('');
- $('py').textContent=t.py;
+ $('steps').innerHTML=t.steps.filter(s=>!/^Ответ:/.test(s)).map(s=>`<li>${s}</li>`).join('');
+ $('py').innerHTML=hl(t.py);
+ $('ansbar').innerHTML=bar(t.answer);
  $('tHand').setAttribute('aria-selected',S.tab==='hand');$('tPy').setAttribute('aria-selected',S.tab==='py');
  $('pHand').hidden=S.tab!=='hand';$('pPy').hidden=S.tab!=='py';
- const v=$('verdict');v.className=S.verdict?S.verdict[0]:'';v.textContent=S.verdict?S.verdict[1]:'';
+ const v=S.verdict;
+ $('verdict').innerHTML=!v?'':v[0]==='ok'?bar(t.answer,'Верно! Enter — следующая задача.')
+  :`<div class="wrong"><span class="label">${v[0]==='warn'?'Ответ':'Неверно'}</span>${v[1]}</div>`;
  $('sOk').textContent=st.ok;$('sAll').textContent=st.all;$('sStr').textContent=st.streak;
 }
 function count(ok){if(S.done)return;S.done=true;st.all++;if(ok){st.ok++;st.streak++}else st.streak=0;save()}
@@ -358,9 +414,9 @@ function next(){
 function check(){
  const raw=$('ans').value.replace(/\s/g,'');
  if(S.verdict&&S.verdict[0]==='ok'){next();$('ans').focus();return}
- if(!/^\d+$/.test(raw)){S.verdict=['bad','Введите целое число.'];render();return}
+ if(!/^\d+$/.test(raw)){S.verdict=['warn','Введи целое число.'];render();return}
  const ok=+raw===S.task.answer;count(ok);
- S.verdict=ok?['ok','Верно! Нажмите Enter — будет новая задача.']:['bad','Неверно. Попробуйте ещё раз или откройте разбор.'];
+ S.verdict=ok?['ok']:['bad','Попробуй ещё раз или открой решение.'];
  render();
 }
 if(document.documentElement.classList.contains('embed'))$('thd').open=false;
@@ -368,7 +424,8 @@ function start(d){
  S=d&&d.task?d:{mode:'all',task:null,shown:false,done:false,verdict:null,tab:'hand'};
  if(!S.task){try{const m=localStorage.getItem(LS+'-mode');if(m&&(m==='all'||T[m]))S.mode=m}catch(e){}}
  $('modes').innerHTML=[['all','Все типы'],...Object.entries(T).map(([k,v])=>[k,v[0]])].map(([k,l])=>`<button type="button" data-m="${k}">${l}</button>`).join('');
- $('mb').innerHTML=[0,1,2,3,4,5,6,7,8].map(i=>`<div><small>${i}</small><b>${M(i)>>>24}</b></div>`).join('');
+ const n=[0,1,2,3,4,5,6,7,8];
+ $('mb').innerHTML=`<tr><td class="rh">Единиц</td>${n.map(i=>`<th>${i}</th>`).join('')}</tr><tr><td class="rh">Байт</td>${n.map(i=>`<td>${M(i)>>>24}</td>`).join('')}</tr>`;
  if(S.task){$('ans').value=d.typed||'';render()}else next();
 }
 $('modes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.mode=b.dataset.m;try{localStorage.setItem(LS+'-mode',S.mode)}catch(x){}next()});
@@ -377,7 +434,7 @@ $('next').addEventListener('click',()=>{next();$('ans').focus()});
 $('show').addEventListener('click',()=>{if(!S.done)count(false);S.shown=!S.shown;render()});
 $('tHand').addEventListener('click',()=>{S.tab='hand';render()});
 $('tPy').addEventListener('click',()=>{S.tab='py';render()});
-$('copy').addEventListener('click',async()=>{const b=$('copy');try{await navigator.clipboard.writeText(S.task.py);b.textContent='Скопировано'}catch(e){b.textContent='Не удалось — выделите код вручную'}setTimeout(()=>b.textContent='Скопировать код',1800)});
+$('copy').addEventListener('click',async()=>{const b=$('copy');try{await navigator.clipboard.writeText(S.task.py);b.textContent='Скопировано'}catch(e){b.textContent='Не вышло — выдели код вручную'}setTimeout(()=>b.textContent='Скопировать код',1800)});
 const h=window.claude?.hot;
 h?.snapshot?.(()=>({...S,typed:$('ans').value}));
 h?.ready?h.ready(start):start(h?.data??null);
