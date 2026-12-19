@@ -8,6 +8,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&family=Overpass+Mono:wght@400;700&display=swap" rel="stylesheet">
+<script>{const q=location.search,r=document.documentElement;let f=false;try{f=top!==self}catch(e){f=true}
+if(!/[?&]full\b/.test(q)&&(/[?&]embed\b/.test(q)||f&&!/claude/.test(location.hostname))){r.classList.add('embed');r.dataset.theme='light'}}</script>
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#fbfbf2,#0d1c24);--sea:light-dark(#bfe3ee,#143a48);--card:light-dark(#ffffff,#122833);
@@ -82,6 +84,31 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding
 .mb small{display:block;font:12px Overpass,sans-serif;color:var(--mut)}
 .mb b{font-weight:700}
 .mbcap{font-size:14px;color:var(--mut);margin:8px 0 0}
+#theory summary{cursor:pointer;margin-bottom:12px}
+#theory summary h2{display:inline;margin:0}
+.embed .band{padding-block:10px}
+.embed header .wrap{align-items:center}
+.embed h1{font-size:22px}
+.embed header p{display:none}
+.embed #stats{gap:14px}
+.embed #stats b{font-size:20px}
+.embed #stats span{font-size:13px}
+.embed nav{margin-top:8px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.embed nav button{min-height:36px;padding:4px 12px;font-size:14px;white-space:nowrap;flex:none}
+.embed #card{display:flex;flex-direction:column;padding:12px 14px;border-radius:10px}
+.embed #q{font-size:16px}
+.embed #q p{margin:0 0 4px}
+.embed form{order:1;margin-top:8px}
+.embed #verdict{order:2;margin-top:6px;min-height:0}
+.embed .scroll{order:3}
+.embed #cap{order:4}
+.embed #sol{order:5}
+.embed #grid{margin:10px 0 4px}
+.embed #ans{min-height:42px;font-size:18px;width:7.5em}
+.embed form{gap:8px}
+.embed form .note{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.embed .btn{min-height:42px;padding:6px 14px;font-size:15px}
+.embed #theory h2{font-size:18px}
 @media(prefers-reduced-motion:no-preference){.btn,nav button{transition:background .15s}}
 </style>
 </head>
@@ -133,7 +160,8 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding
 
 <section id="theory" class="band">
  <div class="wrap">
-  <h2>Шпаргалка</h2>
+  <details id="thd" open>
+  <summary><h2>Шпаргалка</h2></summary>
   <div class="th">
    <ul>
     <li>IP-адрес — 32 бита: четыре байта по 8 бит, каждый записан десятичным числом от 0 до 255.</li>
@@ -150,6 +178,7 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding
     <p class="mbcap">Все возможные значения байта маски: сверху — сколько в нём единиц.</p>
    </div>
   </div>
+  </details>
  </div>
 </section>
 
@@ -334,6 +363,7 @@ function check(){
  S.verdict=ok?['ok','Верно! Нажмите Enter — будет новая задача.']:['bad','Неверно. Попробуйте ещё раз или откройте разбор.'];
  render();
 }
+if(document.documentElement.classList.contains('embed'))$('thd').open=false;
 function start(d){
  S=d&&d.task?d:{mode:'all',task:null,shown:false,done:false,verdict:null,tab:'hand'};
  if(!S.task){try{const m=localStorage.getItem(LS+'-mode');if(m&&(m==='all'||T[m]))S.mode=m}catch(e){}}
